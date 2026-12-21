@@ -39,6 +39,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tag.ok{background:#dfe9d9;color:#2f4d2b}
 .tag.next{background:var(--brown);color:#f4efe7}
 .photo{border-radius:14px;object-fit:cover;width:100%}
+/* tiles act like buttons once their reveal animation is over (.done) */
+.card,.steps li{cursor:pointer}
+.done .card,.done .steps li{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;transition-delay:0s}
+.done .card:hover,.done .steps li:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(59,42,32,.14);border-color:var(--camel)}
+.done .card:active,.done .steps li:active{transform:translateY(-1px) scale(.98);box-shadow:0 4px 10px rgba(59,42,32,.12)}
+.dark .card:hover{box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.feat img{transition:transform .5s ease}
+.feat:hover img{transform:scale(1.04)}
+
+/* slow drifting light in the background */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(30% 28% at 22% 30%,rgba(168,113,63,.20),transparent 70%),radial-gradient(28% 26% at 78% 72%,rgba(255,255,255,.75),transparent 70%),radial-gradient(24% 24% at 62% 18%,rgba(168,113,63,.13),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(7%,-6%) rotate(10deg) scale(1.08)}}
 
 @media (min-width:900px){
   .slide{padding:clamp(56px,9vh,96px) clamp(40px,6vw,110px) clamp(40px,6vh,72px)}
@@ -63,9 +75,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (min-width:900px) and (min-height:600px){#count{display:block}}
 
 /* 00 start */
-#start{background:#1d1612 url(img/lustro-salon.jpg) center/cover;color:#fff}
-#start::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,22,18,.92) 0%,rgba(29,22,18,.7) 45%,rgba(29,22,18,.15) 100%)}
-#start>div:not(.kicker){position:relative}
+#start{background:#1d1612;color:#fff;overflow:hidden}
+#start::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(29,22,18,.92) 0%,rgba(29,22,18,.7) 45%,rgba(29,22,18,.15) 100%)}
+#start>div:not(.kicker):not(.hero){position:relative;z-index:2}
+#start .kicker{z-index:2}
+/* image box that behaves like background-size:cover, so the overlay stays glued to the mirror */
+.hero{position:absolute;inset:0;container-type:size;z-index:0}
+.hero-box{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);aspect-ratio:1344/756;transform:translate(-50%,-50%)}
+@media (max-width:899px){.hero-box{transform:translate(-70%,-50%)}}
+.hero-box img,.hero-box svg{position:absolute;inset:0;width:100%;height:100%}
+.holo{mix-blend-mode:screen}
+.holo .g{opacity:0;animation:swipe 12s infinite;animation-delay:calc(var(--i) * 3s)}
+@keyframes swipe{0%{opacity:0;transform:translateX(120px)}5%,22%{opacity:1;transform:none}27%,100%{opacity:0;transform:translateX(-120px)}}
+.holo .trail{stroke-dasharray:90 400;animation:trail 3s ease-in-out infinite}
+@keyframes trail{0%{stroke-dashoffset:90;opacity:0}20%{opacity:1}60%{stroke-dashoffset:-230;opacity:0}100%{stroke-dashoffset:-230;opacity:0}}
+.holo .pick{animation:pick 12s steps(1) infinite}
+@keyframes pick{0%{transform:none}25%{transform:translateY(58px)}50%{transform:translateY(112px)}75%{transform:translateY(160px)}}
 #start .kicker{color:#e6d6c3}
 #start h1{font-size:clamp(48px,6vh + 4vw,140px);letter-spacing:.02em}
 .qrbox{display:flex;gap:20px;align-items:center;background:#fff;color:var(--ink);border-radius:16px;padding:14px;width:fit-content;max-width:100%}
@@ -81,6 +106,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ring .bg{stroke:var(--line)}
 .ring .fg{stroke:var(--camel);stroke-linecap:round;stroke-dasharray:691;stroke-dashoffset:691;transition:stroke-dashoffset 2s cubic-bezier(.2,.7,.2,1) .3s}
 .in .ring .fg{stroke-dashoffset:calc(691 * .12)}
+.ring .comet{stroke:#fff6ea;stroke-width:6;stroke-linecap:round;stroke-dasharray:24 667;opacity:0;animation:comet 3.2s ease-in-out 2.4s infinite}
+@keyframes comet{0%{stroke-dashoffset:0;opacity:0}15%{opacity:.9}85%{opacity:.9}100%{stroke-dashoffset:-584;opacity:0}}
+.ring .orbit2{fill:none;stroke:var(--camel);stroke-width:1.5;stroke-dasharray:2 10;opacity:.5;transform-box:fill-box;transform-origin:center;animation:spin 30s linear infinite}
 .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .display{font-size:clamp(44px,7vh,72px)}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(6px,1.2vh,12px)}
@@ -93,8 +121,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mirror-wrap{display:grid;justify-items:center;gap:14px}
 .mirror{height:min(66vh,560px);width:auto;max-width:100%;cursor:pointer}
 @media (max-width:899px){.mirror{height:auto;width:min(100%,320px)}}
-.outfit{opacity:0;transition:opacity .6s ease}
-.outfit.on{opacity:1}
+.outfit{opacity:0;transform:translateX(46px);transition:opacity .55s ease,transform .55s ease}
+.outfit.on{opacity:1;transform:none}
+.outfit.off{transform:translateX(-46px)}
 #fig{transform-box:view-box;transform-origin:160px 520px;animation:sway 6s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.8deg)}}
 #scan{transform-box:view-box;opacity:0}
@@ -187,10 +216,8 @@ input[type=range]{width:100%;accent-color:var(--camel)}
 }
 .cta{font-size:clamp(26px,3.4vh,40px)}
 
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .rv{opacity:1;transform:none}
-}
+/* the demos are the content, so only the decorative background drift respects "reduce motion" */
+@media (prefers-reduced-motion:reduce){body::before{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -199,6 +226,20 @@ input[type=range]{width:100%;accent-color:var(--camel)}
 
 <!-- 00 START -->
 <section class="slide" id="start">
+  <div class="hero" aria-hidden="true"><div class="hero-box">
+    <img src="img/lustro-salon.jpg" alt="">
+    <svg class="holo" viewBox="0 0 1344 756" fill="rgba(140,210,255,.10)" stroke="#bfe6ff" stroke-width="2.5" stroke-linejoin="round">
+      <defs><filter id="hglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <g filter="url(#hglow)">
+        <path class="trail" d="M790 395Q830 352 880 372" fill="none" stroke-width="4"/>
+        <g transform="translate(855 300)"><g class="g" style="--i:0"><path d="M30 0L70-5L90 22L110-5L150 0L178 40L188 160L168 163L160 72L160 330L20 330L20 72L12 163L-8 160L2 40Z"/><path d="M70-5L90 70L110-5M90 70V330" fill="none"/></g></g>
+        <g transform="translate(855 300)"><g class="g" style="--i:1"><path d="M58 0L122 0L134 42L118 112L172 330L8 330L62 112L46 42Z"/><path d="M62 112H118" fill="none"/></g></g>
+        <g transform="translate(855 300)"><g class="g" style="--i:2"><path d="M22 8L158 8L186 132L166 137L156 72L152 150L28 150L24 72L14 137L-6 132Z"/><path d="M36 150L144 150L150 330L102 330L90 200L78 330L30 330Z"/></g></g>
+        <g transform="translate(855 300)"><g class="g" style="--i:3"><path d="M30 0L70-5L90 30L110-5L150 0L176 40L186 150L166 153L158 72L156 180L24 180L22 72L14 153L-6 150L4 40Z"/><path d="M28 180L152 180L162 250L18 250Z"/></g></g>
+        <rect class="pick" x="1018" y="248" width="40" height="40" rx="6" fill="rgba(191,230,255,.18)"/>
+      </g>
+    </svg>
+  </div></div>
   <div class="kicker"><span>AuraMirror × VESTORA</span><span>Status · Dowody · Decyzja · Pilotaż 2027</span></div>
   <div style="display:grid;gap:clamp(16px,3vh,32px);max-width:760px">
     <p class="rv" style="letter-spacing:.2em;text-transform:uppercase;font-size:13px">Prezentuje AuraFarming</p>
@@ -236,8 +277,8 @@ input[type=range]{width:100%;accent-color:var(--camel)}
     <div style="display:grid;gap:20px">
       <h2 class="rv">Gdzie jesteśmy</h2>
       <div class="ring rv" style="--d:.1s">
-        <svg viewBox="0 0 240 240" aria-hidden="true"><circle class="bg" cx="120" cy="120" r="110"/><circle class="fg" cx="120" cy="120" r="110"/></svg>
-        <div><span class="display">85–90%</span><span class="muted" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">gotowości projektu</span></div>
+        <svg viewBox="-4 -4 248 248" aria-hidden="true"><circle class="orbit2" cx="120" cy="120" r="122"/><circle class="bg" cx="120" cy="120" r="110"/><circle class="fg" cx="120" cy="120" r="110"/><circle class="comet" cx="120" cy="120" r="110"/></svg>
+        <div><span class="display" id="ringNum">0%</span><span class="muted" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">gotowości projektu</span></div>
       </div>
       <p class="rv muted" style="--d:.2s">Zerwanie umowy teraz zamraża zaplanowany budżet tuż przed metą — i oddaje przewagę konkurencji.</p>
     </div>
@@ -306,6 +347,42 @@ input[type=range]{width:100%;accent-color:var(--camel)}
               <path d="M140 152L150 178L130 170ZM160 152L150 178L170 170Z" fill="#d9d0c0"/>
               <path d="M112 158L96 302L110 306L126 196Z" fill="#ddd5c6"/><path d="M188 158L204 302L190 306L174 196Z" fill="#ddd5c6"/>
             </g>
+            <g class="outfit" data-name="Trencz beżowy">
+              <path d="M120 156Q150 148 180 156L184 320L116 320Z" fill="#f4efe6"/>
+              <path d="M117 316L183 316L180 476L155 476L150 352L145 476L120 476Z" fill="#2f2a27"/>
+              <path d="M110 156L146 152L150 412L94 412Z" fill="#cdb791"/><path d="M190 156L154 152L150 412L206 412Z" fill="#c4ad86"/>
+              <path d="M140 152L152 200L128 178Z" fill="#b39c75"/><path d="M160 152L148 200L172 178Z" fill="#b39c75"/>
+              <rect x="104" y="250" width="92" height="10" fill="#a88f68"/><rect x="146" y="248" width="10" height="14" fill="#6f5b3f"/>
+              <g fill="#6f5b3f"><circle cx="138" cy="210" r="3"/><circle cx="162" cy="210" r="3"/><circle cx="138" cy="232" r="3"/><circle cx="162" cy="232" r="3"/></g>
+              <path d="M110 158L94 302L110 306L126 196Z" fill="#bea77f"/><path d="M190 158L206 302L190 306L174 196Z" fill="#bea77f"/>
+            </g>
+            <g class="outfit" data-name="Sweter i jeansy">
+              <path d="M116 296L184 296L180 476L155 476L150 340L145 476L120 476Z" fill="#4f6f96"/>
+              <path d="M114 154Q150 144 186 154L192 302L108 302Z" fill="#a5532f"/>
+              <rect x="108" y="290" width="84" height="12" fill="#8c4426"/><path d="M136 150Q150 160 164 150L162 146Q150 154 138 146Z" fill="#8c4426"/>
+              <path d="M114 156L96 302L110 306L128 196Z" fill="#9a4c2b"/><path d="M186 156L204 302L190 306L172 196Z" fill="#9a4c2b"/>
+            </g>
+            <g class="outfit" data-name="Sukienka midi">
+              <path d="M118 154Q150 146 182 154L186 250L206 424L94 424L114 250Z" fill="#6e2433"/>
+              <rect x="114" y="246" width="72" height="6" fill="#55192a"/>
+              <path d="M118 156L104 214L116 218L128 182Z" fill="#62202e"/><path d="M182 156L196 214L184 218L172 182Z" fill="#62202e"/>
+            </g>
+            <g class="outfit" data-name="Szary garnitur">
+              <path d="M122 150Q150 142 178 150L182 300L118 300Z" fill="#f7f7f5"/>
+              <path d="M117 298L183 298L180 476L155 476L150 340L145 476L120 476Z" fill="#62666d"/>
+              <path d="M112 156L142 152L146 310L106 310Z" fill="#6b6f76"/><path d="M188 156L158 152L154 310L194 310Z" fill="#6b6f76"/>
+              <path d="M142 152L150 205L130 182Z" fill="#585c62"/><path d="M158 152L150 205L170 182Z" fill="#585c62"/>
+              <path d="M147 160L153 160L152 220L148 220Z" fill="#3b2a20"/>
+              <path d="M112 158L96 302L110 306L126 196Z" fill="#62666d"/><path d="M188 158L204 302L190 306L174 196Z" fill="#62666d"/>
+            </g>
+            <g class="outfit" data-name="Kurtka skórzana">
+              <path d="M120 156Q150 148 180 156L182 300L118 300Z" fill="#f6f4ef"/>
+              <path d="M118 296L182 296L179 476L155 476L150 342L145 476L121 476Z" fill="#5a7aa0"/>
+              <path d="M110 156L144 152L146 288L106 288Z" fill="#1b1b1d"/><path d="M190 156L156 152L154 288L194 288Z" fill="#1b1b1d"/>
+              <path d="M144 152L130 186L112 172ZM156 152L170 186L188 172Z" fill="#2c2c30"/>
+              <path d="M146 190L146 286" stroke="#9a9a9e" stroke-width="2"/>
+              <path d="M110 158L94 302L110 306L126 196Z" fill="#232326"/><path d="M190 158L206 302L190 306L174 196Z" fill="#232326"/>
+            </g>
             <circle cx="103" cy="310" r="7" fill="#e7c6aa"/><circle cx="197" cy="310" r="7" fill="#e7c6aa"/>
             <ellipse cx="150" cy="108" rx="22" ry="27" fill="#ecccb2"/>
             <path d="M126 100Q132 76 152 77Q172 78 176 100Q160 88 140 92Q132 96 126 100Z" fill="#4a3226"/>
@@ -323,10 +400,6 @@ input[type=range]{width:100%;accent-color:var(--camel)}
         </g>
       </svg>
       <div class="chips" id="outfits">
-        <button class="chip" aria-pressed="true">Płaszcz camel</button>
-        <button class="chip" aria-pressed="false">Czarna marynarka</button>
-        <button class="chip" aria-pressed="false">Kurtka jeansowa</button>
-        <button class="chip" aria-pressed="false">Kombinezon</button>
         <button class="chip" id="rescan" aria-pressed="false">↻ Skanuj ponownie</button>
       </div>
     </div>
@@ -551,6 +624,7 @@ const hooks=new Map();
 const io=new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting||e.target.classList.contains('in'))return;
   e.target.classList.add('in');
+  setTimeout(()=>e.target.classList.add('done'),1400);
   (hooks.get(e.target)||[]).forEach(f=>f());
 }),{threshold:.3});
 slides.forEach(s=>io.observe(s));
@@ -579,16 +653,23 @@ document.querySelectorAll('[data-count]').forEach(el=>on(el,()=>{
   requestAnimationFrame(step);
 }));
 
-// 1. mirror: scan, then auto-cycle outfits until someone clicks
-const mirror=document.getElementById('mirror'),outfits=[...mirror.querySelectorAll('.outfit')],chips=[...document.querySelectorAll('#outfits .chip:not(#rescan)')],mlabel=document.getElementById('mlabel');
+// ring: count up, then show the real range
+const ringNum=document.getElementById('ringNum');
+on(ringNum,()=>{const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0-300)/2000);if(p<0)return requestAnimationFrame(step);ringNum.textContent=p<1?Math.round(88*(1-Math.pow(1-p,3)))+'%':'85–90%';if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+
+// 1. mirror: scan, then swipe through random outfits until someone clicks
+const mirror=document.getElementById('mirror'),outfits=[...mirror.querySelectorAll('.outfit')],mlabel=document.getElementById('mlabel'),rescan=document.getElementById('rescan');
+const chips=outfits.map(o=>{const b=document.createElement('button');b.className='chip';b.textContent=o.dataset.name;rescan.before(b);return b});
 let oi=0,auto=null;
-const wear=i=>{oi=i;outfits.forEach((o,k)=>o.classList.toggle('on',k===i));chips.forEach((c,k)=>c.setAttribute('aria-pressed',k===i));mlabel.textContent='Przymierzasz: '+outfits[i].dataset.name};
+const wear=i=>{outfits[oi].classList.replace('on','off');outfits.forEach((o,k)=>{if(k!==oi)o.classList.remove('off')});oi=i;outfits[i].classList.remove('off');outfits[i].classList.add('on');chips.forEach((c,k)=>c.setAttribute('aria-pressed',k===i));mlabel.textContent='Przymierzasz: '+outfits[i].dataset.name};
+const rnd=()=>{let j;do j=Math.floor(Math.random()*outfits.length);while(j===oi);return j};
 const scan=()=>{mirror.classList.remove('scanning','scanned');void mirror.getBBox();mirror.classList.add('scanning');setTimeout(()=>mirror.classList.add('scanned'),1800)};
 const stop=()=>{clearInterval(auto);auto=null};
-chips.forEach((c,k)=>c.onclick=()=>{stop();wear(k)});
-mirror.onclick=()=>{stop();wear((oi+1)%outfits.length)};
-document.getElementById('rescan').onclick=()=>{stop();scan()};
-on(mirror,()=>{scan();auto=setInterval(()=>wear((oi+1)%outfits.length),3200)});
+chips.forEach((c,k)=>c.onclick=()=>{stop();if(k!==oi)wear(k)});
+mirror.onclick=()=>{stop();wear(rnd())};
+rescan.onclick=()=>{stop();scan()};
+wear(0);
+on(mirror,()=>{scan();auto=setInterval(()=>wear(rnd()),3000)});
 
 // 2. stylist: pick a base item, tick suggestions, basket grows
 const looks=[

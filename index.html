@@ -52,8 +52,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 62%);animation:float var(--t) ease-in-out infinite alternate}
 @keyframes float{to{transform:translate(var(--x),var(--y)) scale(1.2)}}
-#bg b{position:absolute;bottom:-12px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:var(--camel);opacity:0;animation:rise var(--t) linear var(--d) infinite}
-@keyframes rise{10%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translate(var(--w),-105vh)}}
+/* specks live in two identical 100vh tiles, so the layer can scroll up endlessly without a seam */
+#bg .sp{position:absolute;left:0;right:0;top:0;will-change:transform}
+#bg .tile{position:absolute;left:0;right:0;height:100vh}
+#bg .tile+.tile{top:100vh}
+#bg b{position:absolute;bottom:-16px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,rgba(168,113,63,1) 0,rgba(168,113,63,.6) 40%,rgba(168,113,63,0) 72%);opacity:0;scale:1 var(--st,1);transition:scale .35s ease-out;animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{10%{opacity:var(--o)}80%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--w),-105vh)}}
 .slide.dark{background:radial-gradient(35% 45% at 25% 30%,rgba(168,113,63,.45),transparent 70%),radial-gradient(35% 45% at 75% 70%,rgba(168,113,63,.3),transparent 70%),var(--brown);background-size:180% 180%;animation:darkshift 14s ease-in-out infinite alternate}
 @keyframes darkshift{from{background-position:0% 0%}to{background-position:100% 100%}}
 
@@ -220,15 +224,10 @@ input[type=range]{width:100%;accent-color:var(--camel)}
 </head>
 <body>
 <div id="bg" aria-hidden="true">
-  <i style="--c:rgba(168,113,63,.30);left:-20vmax;top:-20vmax;--x:35vw;--y:30vh;--t:13s"></i>
-  <i style="--c:rgba(255,255,255,.95);right:-25vmax;bottom:-25vmax;--x:-30vw;--y:-25vh;--t:17s"></i>
-  <i style="--c:rgba(168,113,63,.20);right:-15vmax;top:-30vmax;--x:-25vw;--y:40vh;--t:21s"></i>
-  <i style="--c:rgba(234,217,196,.9);left:10vw;bottom:-35vmax;--x:20vw;--y:-30vh;--t:15s"></i>
-  <b style="--l:8%;--s:6px;--t:16s;--d:0s;--w:30px"></b><b style="--l:18%;--s:4px;--t:21s;--d:-6s;--w:-20px"></b>
-  <b style="--l:29%;--s:7px;--t:18s;--d:-11s;--w:40px"></b><b style="--l:41%;--s:5px;--t:24s;--d:-3s;--w:-35px"></b>
-  <b style="--l:53%;--s:4px;--t:17s;--d:-14s;--w:25px"></b><b style="--l:64%;--s:6px;--t:22s;--d:-8s;--w:-30px"></b>
-  <b style="--l:75%;--s:5px;--t:19s;--d:-1s;--w:35px"></b><b style="--l:86%;--s:7px;--t:25s;--d:-17s;--w:-25px"></b>
-  <b style="--l:94%;--s:4px;--t:20s;--d:-9s;--w:20px"></b><b style="--l:35%;--s:5px;--t:23s;--d:-19s;--w:-15px"></b>
+  <i style="--c:rgba(168,113,63,.30);left:-20vmax;top:-20vmax;--x:40vw;--y:35vh;--t:9s"></i>
+  <i style="--c:rgba(255,255,255,.95);right:-25vmax;bottom:-25vmax;--x:-35vw;--y:-30vh;--t:12s"></i>
+  <i style="--c:rgba(168,113,63,.20);right:-15vmax;top:-30vmax;--x:-30vw;--y:45vh;--t:14s"></i>
+  <i style="--c:rgba(234,217,196,.9);left:10vw;bottom:-35vmax;--x:25vw;--y:-35vh;--t:10s"></i>
 </div>
 <div id="prog"></div>
 <div id="count">01 / 14</div>
@@ -630,19 +629,52 @@ const on=(el,f)=>{const s=el.closest('.slide');hooks.set(s,[...(hooks.get(s)||[]
 
 // navigation: arrows, space, presenter clicker (PageUp/PageDown)
 const cur=()=>{let i=0,b=Infinity;slides.forEach((s,k)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<b){b=d;i=k}});return i};
+// slow eased slide change; snapping is paused while we drive the scroll ourselves
+const desk=matchMedia('(min-width:900px) and (min-height:600px)');
+let busy=false,lastEnd=0;
+const go=i=>{
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(busy||i===cur())return;
+  busy=true;
+  const root=document.documentElement,y0=scrollY,y1=slides[i].offsetTop,t0=performance.now(),D=1300;
+  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  root.style.scrollSnapType='none';
+  const step=t=>{const p=Math.min(1,(t-t0)/D);scrollTo({top:y0+(y1-y0)*ease(p),behavior:'instant'});
+    if(p<1)return requestAnimationFrame(step);
+    root.style.scrollSnapType='';busy=false;lastEnd=performance.now()};
+  requestAnimationFrame(step);
+};
 addEventListener('keydown',e=>{
   if(e.target.closest('input,button,textarea'))return;
   const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
   if(!d)return;
   e.preventDefault();
-  slides[Math.max(0,Math.min(slides.length-1,cur()+d))].scrollIntoView({behavior:'smooth'});
+  go(cur()+d);
 });
+// on the big screen one wheel/trackpad flick = one slide; the pause swallows trackpad inertia
+addEventListener('wheel',e=>{
+  if(!desk.matches||e.ctrlKey)return;
+  e.preventDefault();
+  if(busy||performance.now()-lastEnd<450||Math.abs(e.deltaY)<4)return;
+  go(cur()+Math.sign(e.deltaY));
+},{passive:false});
+
+// background specks: random, rising, and pushed upward faster than the page when you scroll down
+const sp=document.createElement('div');sp.className='sp';
+const specks=Array.from({length:26},()=>{const s=3+Math.random()*11;return `<b style="--l:${(Math.random()*100).toFixed(1)}%;--s:${s.toFixed(1)}px;--t:${(12+Math.random()*14).toFixed(1)}s;--d:-${(Math.random()*26).toFixed(1)}s;--w:${((Math.random()-.5)*90).toFixed(0)}px;--o:${(s>9?.22:.3+Math.random()*.3).toFixed(2)}"></b>`}).join('');
+sp.innerHTML=`<div class="tile">${specks}</div><div class="tile">${specks}</div>`;
+document.getElementById('bg').append(sp);
+let lastY=scrollY,calm;
 const prog=document.getElementById('prog'),count=document.getElementById('count');
-addEventListener('scroll',()=>{
-  const h=document.documentElement.scrollHeight-innerHeight;
+const onScroll=()=>{
+  const h=document.documentElement.scrollHeight-innerHeight,tile=sp.firstChild.offsetHeight;
   prog.style.width=(h>0?scrollY/h*100:0)+'%';
   count.textContent=String(cur()+1).padStart(2,'0')+' / '+slides.length;
-},{passive:true});
+  sp.style.transform=`translateY(${-(scrollY*.7%tile)}px)`;
+  sp.style.setProperty('--st',(1+Math.min(Math.abs(scrollY-lastY)*.12,3)).toFixed(2));
+  lastY=scrollY;clearTimeout(calm);calm=setTimeout(()=>sp.style.setProperty('--st',1),90);
+};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 // count-up KPIs
 document.querySelectorAll('[data-count]').forEach(el=>on(el,()=>{

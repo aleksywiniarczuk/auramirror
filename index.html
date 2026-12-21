@@ -48,9 +48,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .feat img{transition:transform .5s ease}
 .feat:hover img{transform:scale(1.04)}
 
-/* slow drifting light in the background */
-body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(30% 28% at 22% 30%,rgba(168,113,63,.20),transparent 70%),radial-gradient(28% 26% at 78% 72%,rgba(255,255,255,.75),transparent 70%),radial-gradient(24% 24% at 62% 18%,rgba(168,113,63,.13),transparent 70%);animation:drift 22s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(7%,-6%) rotate(10deg) scale(1.08)}}
+/* living background behind every light slide: drifting warm light + rising specks */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 62%);animation:float var(--t) ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(var(--x),var(--y)) scale(1.2)}}
+#bg b{position:absolute;bottom:-12px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:var(--camel);opacity:0;animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{10%{opacity:.35}80%{opacity:.25}100%{opacity:0;transform:translate(var(--w),-105vh)}}
+.slide.dark{background:radial-gradient(35% 45% at 25% 30%,rgba(168,113,63,.45),transparent 70%),radial-gradient(35% 45% at 75% 70%,rgba(168,113,63,.3),transparent 70%),var(--brown);background-size:180% 180%;animation:darkshift 14s ease-in-out infinite alternate}
+@keyframes darkshift{from{background-position:0% 0%}to{background-position:100% 100%}}
 
 @media (min-width:900px){
   .slide{padding:clamp(56px,9vh,96px) clamp(40px,6vw,110px) clamp(40px,6vh,72px)}
@@ -209,11 +214,22 @@ input[type=range]{width:100%;accent-color:var(--camel)}
 }
 .cta{font-size:clamp(26px,3.4vh,40px)}
 
-/* the demos are the content, so only the decorative background drift respects "reduce motion" */
-@media (prefers-reduced-motion:reduce){body::before{animation:none}html{scroll-behavior:auto}}
+/* animation is the point of this presentation, so "reduce motion" only drops smooth scrolling */
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true">
+  <i style="--c:rgba(168,113,63,.30);left:-20vmax;top:-20vmax;--x:35vw;--y:30vh;--t:13s"></i>
+  <i style="--c:rgba(255,255,255,.95);right:-25vmax;bottom:-25vmax;--x:-30vw;--y:-25vh;--t:17s"></i>
+  <i style="--c:rgba(168,113,63,.20);right:-15vmax;top:-30vmax;--x:-25vw;--y:40vh;--t:21s"></i>
+  <i style="--c:rgba(234,217,196,.9);left:10vw;bottom:-35vmax;--x:20vw;--y:-30vh;--t:15s"></i>
+  <b style="--l:8%;--s:6px;--t:16s;--d:0s;--w:30px"></b><b style="--l:18%;--s:4px;--t:21s;--d:-6s;--w:-20px"></b>
+  <b style="--l:29%;--s:7px;--t:18s;--d:-11s;--w:40px"></b><b style="--l:41%;--s:5px;--t:24s;--d:-3s;--w:-35px"></b>
+  <b style="--l:53%;--s:4px;--t:17s;--d:-14s;--w:25px"></b><b style="--l:64%;--s:6px;--t:22s;--d:-8s;--w:-30px"></b>
+  <b style="--l:75%;--s:5px;--t:19s;--d:-1s;--w:35px"></b><b style="--l:86%;--s:7px;--t:25s;--d:-17s;--w:-25px"></b>
+  <b style="--l:94%;--s:4px;--t:20s;--d:-9s;--w:20px"></b><b style="--l:35%;--s:5px;--t:23s;--d:-19s;--w:-15px"></b>
+</div>
 <div id="prog"></div>
 <div id="count">01 / 14</div>
 

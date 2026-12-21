@@ -52,7 +52,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 #bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 62%);animation:float var(--t) ease-in-out infinite alternate}
 @keyframes float{to{transform:translate(var(--x),var(--y)) scale(1.2)}}
-#bg b{position:absolute;top:0;left:0;border-radius:50%;background:radial-gradient(circle,rgba(168,113,63,1) 0,rgba(168,113,63,.6) 40%,rgba(168,113,63,0) 72%);will-change:transform}
+/* specks sit above slide backgrounds (so they show on dark slides) but below slide content */
+#specks{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#specks b{position:absolute;top:0;left:0;border-radius:50%;background:radial-gradient(circle,rgba(168,113,63,1) 0,rgba(168,113,63,.6) 40%,rgba(168,113,63,0) 72%);will-change:transform}
+#specks b.w{background:radial-gradient(circle,rgba(255,255,255,1) 0,rgba(255,255,255,.6) 40%,rgba(255,255,255,0) 72%)}
+.slide>*:not(.kicker):not(.hero){position:relative;z-index:2}
+.kicker{position:relative;z-index:2}
 .slide.dark{background:radial-gradient(35% 45% at 25% 30%,rgba(168,113,63,.45),transparent 70%),radial-gradient(35% 45% at 75% 70%,rgba(168,113,63,.3),transparent 70%),var(--brown);background-size:180% 180%;animation:darkshift 14s ease-in-out infinite alternate}
 @keyframes darkshift{from{background-position:0% 0%}to{background-position:100% 100%}}
 
@@ -656,19 +661,23 @@ addEventListener('wheel',e=>{
 
 // background specks: each drifts up on its own and gets pushed up extra when the page scrolls down.
 // A speck only wraps to the other edge once it is off screen, so nothing ever jumps in view.
-const bg=document.getElementById('bg');
+const layer=document.createElement('div');layer.id='specks';layer.setAttribute('aria-hidden','true');document.body.prepend(layer);
+const darks=[...document.querySelectorAll('#start,.slide.dark')];
 const specks=Array.from({length:26},()=>{
   const el=document.createElement('b'),s=3+Math.random()*11;
   el.style.cssText=`width:${s}px;height:${s}px;opacity:${s>9?.22:(.3+Math.random()*.3).toFixed(2)}`;
-  bg.append(el);
-  return {el,x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:25+Math.random()*45,w:8+Math.random()*16,ph:Math.random()*6};
+  layer.append(el);
+  return {el,x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:25+Math.random()*45,w:8+Math.random()*16,ph:Math.random()*6,white:false};
 });
 let prevY=scrollY,prevT=performance.now(),stretch=1;
 const tick=t=>{
   const dt=Math.min(.05,(t-prevT)/1000),dy=scrollY-prevY,h=innerHeight;
   prevT=t;prevY=scrollY;
   stretch+=(1+Math.min(Math.abs(dy)*.08,3)-stretch)*.15;
+  const dark=darks.map(d=>d.getBoundingClientRect());
   for(const p of specks){
+    const white=dark.some(r=>p.y>r.top&&p.y<r.bottom);
+    if(white!==p.white){p.white=white;p.el.classList.toggle('w',white)}
     p.y-=p.v*dt+dy*.7;
     p.x+=Math.sin(t/1400+p.ph)*p.w*dt;
     if(p.y<-40){p.y+=h+80;p.x=Math.random()*innerWidth}
